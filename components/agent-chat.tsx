@@ -207,7 +207,7 @@ export function AgentChat() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-x-hidden">
       {messages.length > 0 && (
         <div className="flex items-center justify-end border-b border-border px-3 py-1.5">
           <Button
