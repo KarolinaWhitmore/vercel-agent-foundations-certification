@@ -249,3 +249,59 @@ export interface RefundPreauthorization {
   status: "authorized";
   createdAt: string;
 }
+
+export interface SearchProductsToolOutput {
+  ok: boolean;
+  products: Product[];
+  count: number;
+  query: {
+    search?: string;
+    category?: string;
+    featured?: boolean;
+  };
+  error?: string;
+}
+
+export interface GetAllCategoriesToolOutput {
+  ok: boolean;
+  categories: Category[];
+  error?: string;
+}
+
+export type GetProductDetailsToolOutput =
+  | {
+      ok: true;
+      found: true;
+      product: Product;
+      stock: StockInfo;
+    }
+  | {
+      ok: true;
+      found: false;
+      productIdOrSlug: string;
+      message: string;
+    }
+  | {
+      ok: false;
+      found: false;
+      productIdOrSlug: string;
+      error: string;
+    };
+
+export type ReturnOrderToolOutput =
+  | {
+      filed: true;
+      runId: string;
+      orderId: string;
+      reason: string;
+      itemCount: number;
+      total: number;
+      currency: string;
+      status: "processing";
+    }
+  | {
+      filed: false;
+      orderId: string;
+      reason: string;
+      error: string;
+    };
