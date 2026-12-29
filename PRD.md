@@ -1,6 +1,6 @@
 # PRD: Vercel Ship Shop — Store Agents
 
-> **Status:** Chunks 0–4 Complete (Full Shopping & Admin Agents Live) — Next: Chunk 5 (Final Audit & Repo Readiness)
+> **Status:** Complete (Chunks 0–5 Verified)
 > **Repository:** Ship It Shop (Vercel Agent Foundations Certification)
 > **Default Model (Vercel AI Gateway):** `anthropic/claude-sonnet-4-5` (configurable via `AI_MODEL`)
 
@@ -135,7 +135,7 @@ Build two distinct, production-grade AI agents inside the **Ship It Shop** Next.
   - Add admin-only `runBash` & `saveMemory` tools and pre-conversation memory injection in `/api/admin/chat`
   - Render sandbox command execution running/output/failure UI in `components/admin-agent-chat.tsx`
   - Verify cross-tool analytics (return rates, low-stock top sellers) and memory persistence across new conversations
-- [ ] **Chunk 5 — Final Verification, Polish & Deployment Readiness**
+- [x] **Chunk 5 — Final Verification, Polish & Deployment Readiness**
   - Security & isolation audit (zero leaked secrets, zero client-exposed server secrets, strict shopping/admin boundary)
   - Accessibility & mobile/desktop responsiveness check
   - Verify `pnpm tsc --noEmit` and `pnpm build` (`/` `○`, `/products/[param]` `●`, `/search` `ƒ`)

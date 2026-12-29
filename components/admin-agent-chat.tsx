@@ -364,6 +364,17 @@ export function AdminAgentChat() {
             ))
           )}
 
+          {status === "submitted" && messages.at(-1)?.role === "user" && (
+            <div
+              className="flex items-center gap-2 text-xs text-muted-foreground"
+              role="status"
+              aria-live="polite"
+            >
+              <span className="inline-block size-2 animate-pulse rounded-full bg-foreground/60" />
+              <span>Analyzing store data…</span>
+            </div>
+          )}
+
           {error && (
             <div
               className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive"
