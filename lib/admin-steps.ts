@@ -9,11 +9,18 @@ import {
   type GetBackOfficeStockParams,
   type GetBackOfficeSupportTicketsParams,
 } from "@/lib/api";
+import {
+  ADMIN_MEMORY_PATH,
+  appendAdminMemory,
+  runAdminSandboxBash,
+} from "@/lib/sandbox";
 import type {
   GetInventoryStockToolOutput,
   GetReturnsHistoryToolOutput,
   GetSalesAnalyticsToolOutput,
   GetSupportTicketsToolOutput,
+  RunBashToolOutput,
+  SaveMemoryToolOutput,
 } from "@/lib/types";
 
 export async function getSupportTicketsStep(
@@ -99,5 +106,51 @@ export async function getSalesAnalyticsStep(
       return { ok: false, rows: [], error: err.message };
     }
     throw err;
+  }
+}
+
+export async function runBashStep(input: {
+  command: string;
+  files?: { path: string; content: string }[];
+}): Promise<RunBashToolOutput> {
+  "use step";
+  try {
+    return await runAdminSandboxBash(input);
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Sandbox execution failed.";
+    return {
+      ok: false,
+      command: input.command,
+      exitCode: null,
+      stdout: "",
+      stderr: message,
+      error: message,
+    };
+  }
+}
+
+export async function saveMemoryStep(input: {
+  note: string;
+  category?: "preference" | "correction" | "business_context";
+}): Promise<SaveMemoryToolOutput> {
+  "use step";
+  try {
+    const result = await appendAdminMemory(input);
+    return {
+      ok: true,
+      savedNote: input.note.trim(),
+      memoryPath: result.memoryPath,
+      totalLines: result.totalLines,
+    };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to save admin memory.";
+    return {
+      ok: false,
+      savedNote: input.note.trim(),
+      memoryPath: ADMIN_MEMORY_PATH,
+      error: message,
+    };
   }
 }

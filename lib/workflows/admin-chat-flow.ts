@@ -12,6 +12,7 @@ export async function adminChatWorkflow(
   messages: AdminUIMessage[],
   modelId: string = DEFAULT_ADMIN_MODEL,
   currentDateIso?: string,
+  savedMemory?: string,
 ) {
   "use workflow";
 
@@ -19,10 +20,13 @@ export async function adminChatWorkflow(
   const dateLine = currentDateIso
     ? `\n\nCurrent date/time (UTC): ${currentDateIso}. Use this as the reference when resolving relative date ranges like "today", "yesterday", or "this week".`
     : "";
+  const memoryLine = savedMemory?.trim()
+    ? `\n\nSaved business memory from admin-memory.md (apply these preferences, corrections, and business rules while keeping store figures current via tools):\n<saved_memory>\n${savedMemory.trim()}\n</saved_memory>`
+    : "\n\nSaved business memory (admin-memory.md): None saved yet.";
 
   const agent = new WorkflowAgent({
     model: modelId,
-    instructions: `${ADMIN_AGENT_INSTRUCTIONS}${dateLine}`,
+    instructions: `${ADMIN_AGENT_INSTRUCTIONS}${dateLine}${memoryLine}`,
     tools: adminTools,
     includeMessagesInToolExecution: false,
   });

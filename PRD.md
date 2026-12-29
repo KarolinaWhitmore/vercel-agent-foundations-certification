@@ -1,6 +1,6 @@
 # PRD: Vercel Ship Shop — Store Agents
 
-> **Status:** Chunks 0–3 Complete (Shopping + Back-Office Admin Agents Live) — Next: Chunk 4 (Vercel Sandbox & Persistent Memory)
+> **Status:** Chunks 0–4 Complete (Full Shopping & Admin Agents Live) — Next: Chunk 5 (Final Audit & Repo Readiness)
 > **Repository:** Ship It Shop (Vercel Agent Foundations Certification)
 > **Default Model (Vercel AI Gateway):** `anthropic/claude-sonnet-4-5` (configurable via `AI_MODEL`)
 
@@ -130,7 +130,7 @@ Build two distinct, production-grade AI agents inside the **Ship It Shop** Next.
   - Implement read-only back-office tools (`getSupportTickets`, `getReturnsHistory`, `getInventoryStock`, `getSalesAnalytics`) + catalog context
   - Implement `adminChatWorkflow` (`lib/workflows/admin-chat-flow.ts`) and `/api/admin/chat/route.ts`
   - Connect `components/admin-agent-chat.tsx` with clickable starter suggestions and clean operational UI
-- [ ] **Chunk 4 — Vercel Sandbox Computation & Persistent Memory**
+- [x] **Chunk 4 — Vercel Sandbox Computation & Persistent Memory**
   - Implement persistent sandbox manager + memory reader/writer (`lib/sandbox.ts`)
   - Add admin-only `runBash` & `saveMemory` tools and pre-conversation memory injection in `/api/admin/chat`
   - Render sandbox command execution running/output/failure UI in `components/admin-agent-chat.tsx`

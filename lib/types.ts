@@ -355,3 +355,21 @@ export type GetSalesAnalyticsToolOutput =
       rows: [];
       error: string;
     };
+
+export interface RunBashToolOutput {
+  ok: boolean;
+  command: string;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  durationMs?: number;
+  error?: string;
+}
+
+export interface SaveMemoryToolOutput {
+  ok: boolean;
+  savedNote: string;
+  memoryPath: string;
+  totalLines?: number;
+  error?: string;
+}

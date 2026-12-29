@@ -3,6 +3,7 @@ import { createUIMessageStreamResponse } from "ai";
 import { start } from "workflow/api";
 import { DEFAULT_ADMIN_MODEL, type AdminUIMessage } from "@/lib/admin-agent";
 import { isAdminAuthenticated } from "@/lib/admin-session";
+import { readAdminMemory } from "@/lib/sandbox";
 import { adminChatWorkflow } from "@/lib/workflows/admin-chat-flow";
 
 export async function POST(request: Request) {
@@ -26,7 +27,13 @@ export async function POST(request: Request) {
 
   const modelId = process.env.AI_MODEL || DEFAULT_ADMIN_MODEL;
   const nowIso = new Date().toISOString();
-  const run = await start(adminChatWorkflow, [body.messages, modelId, nowIso]);
+  const savedMemory = await readAdminMemory();
+  const run = await start(adminChatWorkflow, [
+    body.messages,
+    modelId,
+    nowIso,
+    savedMemory,
+  ]);
 
   const uiStream = run.readable.pipeThrough(
     createModelCallToUIChunkTransform(),

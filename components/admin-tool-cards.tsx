@@ -3,14 +3,17 @@
 import {
   AlertCircle,
   BarChart3,
+  BookmarkCheck,
   Boxes,
   CheckCircle2,
+  ChevronDown,
   LifeBuoy,
   Loader2,
   PackageSearch,
   RotateCcw,
+  Terminal,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/format";
 import type {
@@ -20,6 +23,8 @@ import type {
   GetReturnsHistoryToolOutput,
   GetSalesAnalyticsToolOutput,
   GetSupportTicketsToolOutput,
+  RunBashToolOutput,
+  SaveMemoryToolOutput,
   SearchProductsToolOutput,
 } from "@/lib/types";
 
@@ -104,7 +109,10 @@ export function SupportTicketsStatusCard({
         icon={<LifeBuoy className="size-3.5" aria-hidden="true" />}
         title="Support ticket lookup failed"
         subtitle={
-          errorText || (output && !output.ok ? output.error : "Request failed")
+          errorText ||
+          (output && !output.ok && output.error
+            ? output.error
+            : "Request failed")
         }
         isError
       />
@@ -147,7 +155,10 @@ export function ReturnsHistoryStatusCard({
         icon={<RotateCcw className="size-3.5" aria-hidden="true" />}
         title="Returns lookup failed"
         subtitle={
-          errorText || (output && !output.ok ? output.error : "Request failed")
+          errorText ||
+          (output && !output.ok && output.error
+            ? output.error
+            : "Request failed")
         }
         isError
       />
@@ -190,7 +201,10 @@ export function InventoryStockStatusCard({
         icon={<Boxes className="size-3.5" aria-hidden="true" />}
         title="Inventory lookup failed"
         subtitle={
-          errorText || (output && !output.ok ? output.error : "Request failed")
+          errorText ||
+          (output && !output.ok && output.error
+            ? output.error
+            : "Request failed")
         }
         isError
       />
@@ -234,7 +248,10 @@ export function SalesAnalyticsStatusCard({
         icon={<BarChart3 className="size-3.5" aria-hidden="true" />}
         title="Sales analytics lookup failed"
         subtitle={
-          errorText || (output && !output.ok ? output.error : "Request failed")
+          errorText ||
+          (output && !output.ok && output.error
+            ? output.error
+            : "Request failed")
         }
         isError
       />
@@ -308,6 +325,196 @@ export function AdminCatalogStatusCard({
       icon={<CheckCircle2 className="size-3.5" aria-hidden="true" />}
       title={`Catalog ${label}`}
       subtitle={summary}
+    />
+  );
+}
+
+export function SandboxBashStatusCard({
+  state,
+  input,
+  output,
+  errorText,
+}: {
+  state: string;
+  input?: { command?: string };
+  output?: RunBashToolOutput;
+  errorText?: string;
+}) {
+  const isRunning = state === "input-streaming" || state === "input-available";
+  const failed =
+    state === "output-error" || (output ? !output.ok : false);
+  const [expanded, setExpanded] = useState(failed);
+
+  if (isRunning) {
+    return (
+      <AdminToolStatusCard
+        icon={<Terminal className="size-3.5" aria-hidden="true" />}
+        title="Running calculation in Vercel Sandbox…"
+        subtitle={input?.command || "Executing isolated command"}
+        isLoading
+      />
+    );
+  }
+
+  if (state === "output-error") {
+    return (
+      <AdminToolStatusCard
+        icon={<Terminal className="size-3.5" aria-hidden="true" />}
+        title="Sandbox execution failed"
+        subtitle={errorText || "Command execution failed."}
+        isError
+      />
+    );
+  }
+
+  if (!output) return null;
+
+  const hasOutput = Boolean(output.stdout.trim() || output.stderr.trim() || output.error);
+  const statusLabel = output.ok
+    ? output.durationMs !== undefined
+      ? `Exit 0 · ${output.durationMs}ms`
+      : "Exit 0"
+    : output.exitCode !== null
+      ? `Exit ${output.exitCode}`
+      : "Failed";
+
+  return (
+    <div
+      className={
+        output.ok
+          ? "w-full overflow-hidden rounded-lg border border-border bg-muted/40 text-xs"
+          : "w-full overflow-hidden rounded-lg border border-destructive/30 bg-destructive/5 text-xs"
+      }
+      role={output.ok ? undefined : "alert"}
+    >
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-muted/60"
+        aria-expanded={expanded}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          {output.ok ? (
+            <Terminal
+              className="size-3.5 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+          ) : (
+            <AlertCircle
+              className="size-3.5 shrink-0 text-destructive"
+              aria-hidden="true"
+            />
+          )}
+          <div className="min-w-0">
+            <p className="truncate font-medium text-foreground">
+              {output.ok ? "Sandbox computation" : "Sandbox command failed"}
+            </p>
+            <p className="truncate font-mono text-[11px] text-muted-foreground">
+              {output.command}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Badge
+            variant={output.ok ? "secondary" : "destructive"}
+            className="text-[10px]"
+          >
+            {statusLabel}
+          </Badge>
+          <ChevronDown
+            className={`size-3.5 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="space-y-2 border-t border-border bg-background/80 p-3 font-mono text-[11px]">
+          <div>
+            <p className="mb-1 text-[10px] font-sans font-medium uppercase tracking-wide text-muted-foreground">
+              Command
+            </p>
+            <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 text-foreground">
+              {output.command}
+            </pre>
+          </div>
+          {output.stdout.trim() && (
+            <div>
+              <p className="mb-1 text-[10px] font-sans font-medium uppercase tracking-wide text-muted-foreground">
+                Stdout
+              </p>
+              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-foreground">
+                {output.stdout}
+              </pre>
+            </div>
+          )}
+          {(output.stderr.trim() || output.error) && (
+            <div>
+              <p className="mb-1 text-[10px] font-sans font-medium uppercase tracking-wide text-destructive">
+                Stderr
+              </p>
+              <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded bg-destructive/10 p-2 text-destructive">
+                {output.stderr.trim() || output.error}
+              </pre>
+            </div>
+          )}
+          {!hasOutput && (
+            <p className="font-sans text-[11px] text-muted-foreground">
+              No output printed.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SaveMemoryStatusCard({
+  state,
+  output,
+  errorText,
+}: {
+  state: string;
+  output?: SaveMemoryToolOutput;
+  errorText?: string;
+}) {
+  if (state === "input-streaming" || state === "input-available") {
+    return (
+      <AdminToolStatusCard
+        icon={<BookmarkCheck className="size-3.5" aria-hidden="true" />}
+        title="Saving to persistent admin memory…"
+        subtitle="Updating admin-memory.md in sandbox"
+        isLoading
+      />
+    );
+  }
+  if (state === "output-error" || (output && !output.ok)) {
+    return (
+      <AdminToolStatusCard
+        icon={<BookmarkCheck className="size-3.5" aria-hidden="true" />}
+        title="Failed to save admin memory"
+        subtitle={
+          errorText ||
+          (output && !output.ok && output.error
+            ? output.error
+            : "Request failed")
+        }
+        isError
+      />
+    );
+  }
+  if (!output) return null;
+
+  return (
+    <AdminToolStatusCard
+      icon={<BookmarkCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />}
+      title="Saved to persistent memory"
+      subtitle={output.savedNote}
+      badge={
+        output.totalLines !== undefined
+          ? `${output.totalLines} ${output.totalLines === 1 ? "note" : "notes"}`
+          : undefined
+      }
     />
   );
 }

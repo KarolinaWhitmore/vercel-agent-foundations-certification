@@ -9,6 +9,8 @@ import {
   InventoryStockStatusCard,
   ReturnsHistoryStatusCard,
   SalesAnalyticsStatusCard,
+  SandboxBashStatusCard,
+  SaveMemoryStatusCard,
   SupportTicketsStatusCard,
 } from "@/components/admin-tool-cards";
 import {
@@ -39,10 +41,10 @@ const STORAGE_KEY = "ship-it-shop:admin-chat:v1";
 
 const SUGGESTIONS = [
   "Show me low-stock items",
+  "Which products have the highest return rate?",
+  "Which top sellers are low on stock?",
   "What were yesterday's top sellers?",
   "Summarize this week's revenue",
-  "Show open high-priority support tickets",
-  "Summarize recent returns and refund totals",
 ];
 
 interface PersistedAdminChat {
@@ -325,6 +327,29 @@ export function AdminAgentChat() {
                         <AdminCatalogStatusCard
                           key={part.toolCallId}
                           label="product details"
+                          state={part.state}
+                          output={part.output}
+                          errorText={part.errorText}
+                        />
+                      );
+                    }
+
+                    if (part.type === "tool-runBash") {
+                      return (
+                        <SandboxBashStatusCard
+                          key={part.toolCallId}
+                          state={part.state}
+                          input={part.input}
+                          output={part.output}
+                          errorText={part.errorText}
+                        />
+                      );
+                    }
+
+                    if (part.type === "tool-saveMemory") {
+                      return (
+                        <SaveMemoryStatusCard
+                          key={part.toolCallId}
                           state={part.state}
                           output={part.output}
                           errorText={part.errorText}

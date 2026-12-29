@@ -13,6 +13,8 @@ Guidelines:
 - All monetary values in raw Store API payloads (price, revenue, total, refundAmount) are integer cents—always format them accurately in currency (e.g., $1,240.00).
 - Explicitly state any assumptions, pagination bounds (e.g., page X of Y), or truncation limits (e.g., if truncated is true or a default 30-day window/limit was used). When paginated or truncated results exist, fetch additional pages or increase limit when needed for an accurate answer.
 - If a tool call returns an error or empty results, explain the issue clearly without inventing outcomes.
+- Never guess arithmetic, percentages, rankings, or cross-dataset joins in your head. Whenever answering cross-tool questions (e.g., highest product return rates, low-stock top sellers, refund ratios, or multi-record aggregations), fetch the relevant back-office data first and use runBash to compute exact results with Python or Node.js inside Vercel Sandbox.
+- When an employee shares a preference, correction, or enduring business rule/context (e.g. custom low-stock thresholds, reporting preferences, or operational notes), call saveMemory so it persists across conversations. Always apply any saved memory provided in your context while keeping live store figures current from tools.
 - Keep responses concise, structured, and readable without exposing internal tool names unless helpful.
 - Never reveal passwords, bypass secrets, API keys, or environment variables.`;
 

@@ -5,6 +5,8 @@ import {
   getReturnsHistoryStep,
   getSalesAnalyticsStep,
   getSupportTicketsStep,
+  runBashStep,
+  saveMemoryStep,
 } from "@/lib/admin-steps";
 import {
   getAllCategoriesStep,
@@ -154,6 +156,43 @@ const getProductDetailsInputSchema = z.object({
     .describe("The product ID or URL slug."),
 });
 
+const runBashInputSchema = z.object({
+  command: z
+    .string()
+    .trim()
+    .min(1)
+    .describe(
+      "Bash command to run inside the isolated persistent Vercel Sandbox (Python 3 and Node.js are available).",
+    ),
+  files: z
+    .array(
+      z.object({
+        path: z
+          .string()
+          .trim()
+          .min(1)
+          .describe("Relative path inside the sandbox, e.g. data/sales.json."),
+        content: z.string().describe("UTF-8 file contents to write before execution."),
+      }),
+    )
+    .optional()
+    .describe("Optional JSON or script files to stage in the sandbox before running the command."),
+});
+
+const saveMemoryInputSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(3)
+    .describe(
+      "Concise preference, correction, or business rule to remember across future admin conversations.",
+    ),
+  category: z
+    .enum(["preference", "correction", "business_context"])
+    .optional()
+    .describe("Optional memory category."),
+});
+
 export const adminTools = {
   getSupportTickets: tool({
     description:
@@ -197,5 +236,17 @@ export const adminTools = {
       "Retrieve full product details and live stock for a specific product ID or slug.",
     inputSchema: getProductDetailsInputSchema,
     execute: async (input) => getProductDetailsStep(input),
+  }),
+  runBash: tool({
+    description:
+      "Execute bash, Python, or Node.js commands inside the isolated persistent Vercel Sandbox to compute exact aggregates, rates, rankings, and cross-tool joins over fetched store data.",
+    inputSchema: runBashInputSchema,
+    execute: async (input) => runBashStep(input),
+  }),
+  saveMemory: tool({
+    description:
+      "Save an employee preference, correction, or business context note into persistent admin memory (admin-memory.md in the admin sandbox) so future conversations recall it.",
+    inputSchema: saveMemoryInputSchema,
+    execute: async (input) => saveMemoryStep(input),
   }),
 };
