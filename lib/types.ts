@@ -305,3 +305,53 @@ export type ReturnOrderToolOutput =
       reason: string;
       error: string;
     };
+
+export type GetSupportTicketsToolOutput =
+  | {
+      ok: true;
+      tickets: SupportTicket[];
+      meta: BackOfficeDateRangeMeta;
+      truncated: boolean;
+    }
+  | {
+      ok: false;
+      tickets: [];
+      error: string;
+    };
+
+export type GetReturnsHistoryToolOutput =
+  | {
+      ok: true;
+      returns: Return[];
+      meta: BackOfficeDateRangeMeta;
+      truncated: boolean;
+    }
+  | {
+      ok: false;
+      returns: [];
+      error: string;
+    };
+
+export type GetInventoryStockToolOutput =
+  | {
+      ok: true;
+      items: StockEntry[];
+      meta: BackOfficeStockMeta;
+    }
+  | {
+      ok: false;
+      items: [];
+      error: string;
+    };
+
+export type GetSalesAnalyticsToolOutput =
+  | {
+      ok: true;
+      rows: ProductSalesRow[];
+      meta: BackOfficeSalesMeta;
+    }
+  | {
+      ok: false;
+      rows: [];
+      error: string;
+    };

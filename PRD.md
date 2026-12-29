@@ -1,6 +1,6 @@
 # PRD: Vercel Ship Shop — Store Agents
 
-> **Status:** Chunks 0–2 Complete (Shopping Agent Live) — Next: Chunk 3 (Store Admin Agent & Back-Office Tools)
+> **Status:** Chunks 0–3 Complete (Shopping + Back-Office Admin Agents Live) — Next: Chunk 4 (Vercel Sandbox & Persistent Memory)
 > **Repository:** Ship It Shop (Vercel Agent Foundations Certification)
 > **Default Model (Vercel AI Gateway):** `anthropic/claude-sonnet-4-5` (configurable via `AI_MODEL`)
 
@@ -125,7 +125,7 @@ Build two distinct, production-grade AI agents inside the **Ship It Shop** Next.
   - Implement `returnOrderWorkflow` (`lib/workflows/return-flow.ts`) with idempotent `"use step"`s + non-blocking `returnOrder` tool
   - Implement `shoppingChatWorkflow` (`lib/workflows/chat-flow.ts`) and `/api/chat/[id]/stream/route.ts`
   - Wire `WorkflowChatTransport` & refresh/reconnect stream recovery in `components/agent-chat.tsx`
-- [ ] **Chunk 3 — Store Admin Agent & Back-Office Tools**
+- [x] **Chunk 3 — Store Admin Agent & Back-Office Tools**
   - Fix `admin_auth` cookie path (`"/"`) in `lib/admin-actions.ts` and enforce auth in `/api/admin/chat`
   - Implement read-only back-office tools (`getSupportTickets`, `getReturnsHistory`, `getInventoryStock`, `getSalesAnalytics`) + catalog context
   - Implement `adminChatWorkflow` (`lib/workflows/admin-chat-flow.ts`) and `/api/admin/chat/route.ts`

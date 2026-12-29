@@ -1,16 +1,41 @@
-/**
- * This is where the admin chat API route will live.
- *
- * During the workshop you'll wire this up to the workflow in
- * `lib/workflows/admin-chat-flow.ts` using `start()` from `workflow/api` and
- * `createUIMessageStreamResponse` from `ai`. The chat panel in
- * `components/admin-agent-chat.tsx` posts here once you wire it up with `useChat`.
- *
- * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/admin-setup
- */
+import { createModelCallToUIChunkTransform } from "@ai-sdk/workflow";
+import { createUIMessageStreamResponse } from "ai";
+import { start } from "workflow/api";
+import { DEFAULT_ADMIN_MODEL, type AdminUIMessage } from "@/lib/admin-agent";
+import { isAdminAuthenticated } from "@/lib/admin-session";
+import { adminChatWorkflow } from "@/lib/workflows/admin-chat-flow";
 
-export const POST = async () =>
-  new Response(
-    "Not implemented yet — finish the Admin Agent Setup workshop step to enable this route.",
-    { status: 501 },
+export async function POST(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  let body: { messages?: AdminUIMessage[] };
+  try {
+    body = (await request.json()) as { messages?: AdminUIMessage[] };
+  } catch {
+    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  if (!Array.isArray(body.messages) || body.messages.length === 0) {
+    return Response.json(
+      { error: "Request must include a non-empty messages array." },
+      { status: 400 },
+    );
+  }
+
+  const modelId = process.env.AI_MODEL || DEFAULT_ADMIN_MODEL;
+  const nowIso = new Date().toISOString();
+  const run = await start(adminChatWorkflow, [body.messages, modelId, nowIso]);
+
+  const uiStream = run.readable.pipeThrough(
+    createModelCallToUIChunkTransform(),
   );
+
+  return createUIMessageStreamResponse({
+    stream: uiStream,
+    headers: {
+      "x-workflow-run-id": run.runId,
+    },
+  });
+}
